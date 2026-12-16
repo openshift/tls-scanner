@@ -36,3 +36,5 @@ COPY --from=builder /app/bin/tls-scanner /usr/local/bin/tls-scanner
 ENTRYPOINT ["/usr/local/bin/tls-scanner"]
 
 LABEL com.redhat.component="tls-scanner"
+# CI builds this image for amd64 and s390x (openshift/release
+# additional_architectures) so scanner pods can run on IBM Z.
