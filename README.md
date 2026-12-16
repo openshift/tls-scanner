@@ -27,7 +27,7 @@ Set these environment variables in your CI job:
 - `KUBECONFIG`: Path to the kubeconfig file for the ephemeral test cluster.
 - `JOB_TEMPLATE_FILE`: (Optional) Path to the Job manifest template used by `deploy.sh deploy` (default: `scanner-job.yaml.template`). For host-based scanning, use a template that runs with host network access (e.g. `scanner-job-microshift.yaml.template`).
 - `SCAN_MODE`: (Optional) `pod` (default) or `host`. **Pod mode** discovers pods in the cluster and scans their TLS ports. **Host mode** is for environments where core components (API server, etcd, kubelet) run on the host rather than in pods—e.g. single-node or edge setups such as MicroShift. Use a job template with `hostNetwork: true` and set `SCAN_MODE=host` so the scanner runs on the host and can reach those services.
-- `BUILD_PLATFORM` (Optional) The architecture(s) to build for.
+- `BUILD_PLATFORM`: (Optional) The architecture(s) to build for.
 
 #### 2. Build and Push the Image
 
@@ -177,7 +177,7 @@ The scanner binary accepts the following command-line options. These are configu
 - `-port <port>` - Target port to scan (default: 443)
 - `-targets <host:port,...>` - Comma-separated list of host:port targets to scan
 - `-all-pods` - Scan all pods in the cluster (requires cluster access)
-- `-component-filter <names>` - Filter pods by component name (comma-separated, used with -all-pods)*
+- `-component-filter <names>` - Filter pods by component name (comma-separated, used with -all-pods)
 - `-namespace-filter <names>` - Filter pods by namespace (comma-separated, used with -all-pods)
 - `-limit-ips <num>` - Cap number of IPs to scan, for testing (0 = no limit)
 - `-pqc-check` - Check for TLS 1.3 + ML-KEM (post-quantum) support; exits non-zero on failure
