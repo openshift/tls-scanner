@@ -100,9 +100,9 @@ const (
 	StatusNoTLS         ScanStatus = "NO_TLS"
 	StatusLocalhostOnly ScanStatus = "LOCALHOST_ONLY"
 	StatusNoPorts       ScanStatus = "NO_PORTS"
-	// StatusProbePort indicates the port is used exclusively as a health probe
-	// endpoint (liveness, readiness, or startup) with a plaintext protocol
-	// (HTTP, TCP, or gRPC). TLS is not expected on such ports.
+	// StatusProbePort indicates the port is referenced by an HTTP or gRPC health
+	// probe with no HTTPS probe on the same port. It is excluded from TLS scanning.
+	// TCP probes provide no evidence about TLS and do not cause this status.
 	StatusProbePort ScanStatus = "PROBE_PORT"
 )
 

@@ -461,14 +461,14 @@ func TestGetPlaintextProbePorts(t *testing.T) {
 			want: map[int]bool{},
 		},
 		{
-			name: "tcp readiness probe",
+			name: "tcp readiness probe does not imply plaintext",
 			pod: &v1.Pod{
 				ObjectMeta: metav1.ObjectMeta{Name: "p", Namespace: "ns"},
 				Spec: v1.PodSpec{Containers: []v1.Container{
 					{Name: "c", ReadinessProbe: tcpProbe(intPort(9090))},
 				}},
 			},
-			want: map[int]bool{9090: true},
+			want: map[int]bool{},
 		},
 		{
 			name: "grpc startup probe",
@@ -496,7 +496,7 @@ func TestGetPlaintextProbePorts(t *testing.T) {
 					},
 				}},
 			},
-			want: map[int]bool{8081: true, 9000: true},
+			want: map[int]bool{8081: true},
 		},
 		{
 			name: "named port not found returns zero — port excluded",
@@ -528,6 +528,25 @@ func TestGetPlaintextProbePorts(t *testing.T) {
 				},
 			},
 			want: map[int]bool{9440: true},
+		},
+		{
+			name: "HTTPS overrides HTTP on the same named port",
+			pod: &v1.Pod{Spec: v1.PodSpec{Containers: []v1.Container{{
+				Name:           "webhook",
+				Ports:          []v1.ContainerPort{{Name: "webhook", ContainerPort: 9443}},
+				LivenessProbe:  httpProbe(namedPort("webhook")),
+				ReadinessProbe: httpsProbe(namedPort("webhook")),
+				StartupProbe:   tcpProbe(namedPort("webhook")),
+			}}}},
+			want: map[int]bool{},
+		},
+		{
+			name: "HTTPS overrides later plaintext probe across containers",
+			pod: &v1.Pod{Spec: v1.PodSpec{
+				Containers:     []v1.Container{{Name: "main", LivenessProbe: httpsProbe(intPort(9443))}},
+				InitContainers: []v1.Container{{Name: "sidecar", ReadinessProbe: grpcProbe(9443)}},
+			}},
+			want: map[int]bool{},
 		},
 		{
 			name: "no probes",

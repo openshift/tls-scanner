@@ -284,14 +284,15 @@ func decodeProcNetAddr(hexAddr string) string {
 }
 
 // GetPlaintextProbePorts returns the set of port numbers that are referenced by
-// any liveness, readiness, or startup probe that does NOT use TLS (i.e. HTTP,
-// TCPSocket, or gRPC probes). Ports used by HTTPS probes are excluded so that
-// they continue to be scanned normally.
+// HTTP or gRPC liveness, readiness, or startup probes, unless an HTTPS probe
+// references the same port anywhere in the pod. TCP probes only check that a
+// connection opens and cannot establish whether the listener uses TLS.
 //
 // Port references that use named ports (e.g. "healthz") are resolved against
 // each container's declared Ports list.
 func GetPlaintextProbePorts(pod *v1.Pod) map[int]bool {
 	result := make(map[int]bool)
+	tlsPorts := make(map[int]bool)
 
 	allContainers := append(pod.Spec.Containers, pod.Spec.InitContainers...)
 	for _, container := range allContainers {
@@ -308,20 +309,23 @@ func GetPlaintextProbePorts(pod *v1.Pod) map[int]bool {
 			switch {
 			case probe.HTTPGet != nil:
 				if probe.HTTPGet.Scheme == v1.URISchemeHTTPS {
-					// HTTPS probe — TLS is explicitly in use; keep scanning this port.
+					// Preserve explicit TLS evidence regardless of probe/container order.
+					if port := resolveProbePort(probe.HTTPGet.Port, namedPorts); port > 0 {
+						tlsPorts[port] = true
+					}
 					continue
 				}
 				if port := resolveProbePort(probe.HTTPGet.Port, namedPorts); port > 0 {
-					result[port] = true
-				}
-			case probe.TCPSocket != nil:
-				if port := resolveProbePort(probe.TCPSocket.Port, namedPorts); port > 0 {
 					result[port] = true
 				}
 			case probe.GRPC != nil:
 				result[int(probe.GRPC.Port)] = true
 			}
 		}
+	}
+
+	for port := range tlsPorts {
+		delete(result, port)
 	}
 
 	return result
