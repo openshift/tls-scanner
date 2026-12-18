@@ -183,7 +183,7 @@ func DiscoverTargets(pods []k8s.PodInfo, concurrentScans int, client *k8s.Client
 								Protocol: "tcp",
 								State:    "open",
 								Status:   StatusProbePort,
-								Reason:   "Port is used as a plaintext health probe endpoint (HTTP/TCP/gRPC), TLS not expected",
+								Reason:   "Port is used as a plaintext health probe endpoint (HTTP/gRPC), TLS not expected",
 							}
 							if client != nil {
 								if processName, ok := client.GetProcessName(ip, port); ok {
